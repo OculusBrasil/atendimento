@@ -122,6 +122,15 @@
   .ferias .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
                color:#8a5200;background:#fff4dc;border-radius:999px;padding:2px 8px;margin-bottom:4px}
   .ferias p{margin:0;font-size:14px;color:var(--texto)}
+  .selo-contrato{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 9px;border-radius:999px;
+                 background:#f3eeff;color:#5b21b6;font-size:12px;font-weight:600}
+  .selo-contrato svg{width:13px;height:13px;stroke:#5b21b6;fill:none;stroke-width:2.2}
+  .dica-prazo.contrato{background:#f3eeff;color:#4c1d95}
+  .oferta{margin-top:10px;padding:14px;border-radius:14px;border:1.5px dashed #c4b5fd;background:#faf8ff}
+  .oferta strong{display:flex;align-items:center;gap:6px;color:#4c1d95;font-size:14.5px}
+  .oferta p{margin:6px 0 10px;font-size:13.5px;color:var(--suave)}
+  .oferta label.check{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;color:#4c1d95;cursor:pointer;margin:0}
+  .oferta input[type=checkbox]{width:20px;height:20px;accent-color:#6d28d9;flex:0 0 auto}
   .armadilha{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
   .botao{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:none;border-radius:14px;
@@ -199,7 +208,8 @@
       </button>
       <button class="area" data-area="Suporte técnico">
         <span class="icone"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
-        <span class="txt"><strong>Suporte técnico</strong><span class="desc">Algo não está funcionando bem? A gente resolve</span></span>
+        <span class="txt"><strong>Suporte técnico</strong><span class="desc">Algo não está funcionando bem? A gente resolve</span>
+          <span class="selo-contrato"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Com contrato de manutenção: resolução em até 12h</span></span>
         <svg class="seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button class="area" data-area="Aplicação clínica">
@@ -288,6 +298,20 @@
         </div>
 
         <div data-so="Suporte técnico">
+          <div class="campo">
+            <label>Sua instituição tem contrato de manutenção com a OCULUS?</label>
+            <div class="opcoes" id="grupo-contrato">
+              <label><input type="radio" name="contrato" value="Sim">Sim</label>
+              <label><input type="radio" name="contrato" value="Não">Não</label>
+              <label><input type="radio" name="contrato" value="Não sei">Não sei</label>
+            </div>
+            <div class="msg-erro" id="erro-contrato">Escolha uma opção.</div>
+            <div class="oferta" id="oferta-contrato" hidden>
+              <strong><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#5b21b6" stroke-width="2.2"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Conheça o contrato de manutenção OCULUS</strong>
+              <p>Clientes com contrato têm atendimento prioritário, com resolução em até 12h após o pedido.</p>
+              <label class="check"><input type="checkbox" name="interesse" id="interesse" value="Sim">Quero receber uma proposta</label>
+            </div>
+          </div>
           <div class="campo">
             <label for="serie">Nº de série <span class="opc">(opcional)</span></label>
             <input id="serie" name="serie" placeholder="Se estiver à mão">
@@ -378,7 +402,8 @@ const CONFIG = {
   // WhatsApp da OCULUS para "Outros assuntos" (só números, com 55 + DDD).
   OCULUS_WHATSAPP: '551125332533',
 
-  // Suporte técnico: prazos em dias úteis (iguais aos do código da planilha)
+  // Suporte técnico: prazos (iguais aos do código da planilha)
+  PRAZO_CONTRATO_HORAS: 12,
   PRAZO_PARADO_DIAS_UTEIS: 1,
   PRAZO_DEMAIS_DIAS_UTEIS: 2,
   FERIADOS: ['2026-12-25','2027-01-01','2027-01-25','2027-03-26','2027-04-21','2027-05-01','2027-05-27',
@@ -397,7 +422,7 @@ const CONFIG = {
   // Usado só se a planilha não responder a tempo (contingência).
   // A fonte principal são as abas "Responsaveis" e "Consultores_UF" da planilha.
   RESPONSAVEIS: {
-    'Suporte técnico':   [{ nome: 'Julio', whatsapp: '5511983085215' }, { nome: 'Jackson', whatsapp: '5511941645038' }],
+    'Suporte técnico':   [{ nome: 'Assistência técnica', whatsapp: '' }],
     'Aplicação clínica': [{ nome: 'Rafaela', whatsapp: '5511998889551' }, { nome: 'Carlos', whatsapp: '5511989737573' }],
     'Financeiro':        [{ nome: 'Luzia', whatsapp: '5511910406586' }]
   },
@@ -487,7 +512,10 @@ function abrirForm(area, botao) {
   form.querySelectorAll('.invalido').forEach(el => el.classList.remove('invalido'));
   $('#erro-parado').style.display = 'none';
   $('#dica-prazo').hidden = true;
-  form.querySelectorAll('input[name=parado]').forEach(r => r.checked = false);
+  form.querySelectorAll('input[name=parado], input[name=contrato]').forEach(r => r.checked = false);
+  $('#interesse').checked = false;
+  $('#oferta-contrato').hidden = true;
+  $('#erro-contrato').style.display = 'none';
   $('#btn-enviar').innerHTML = rotuloBotao();
   mostrar('passo-form');
 }
@@ -504,6 +532,10 @@ function validar() {
   });
   if (TEXTOS[areaAtual].msgReq) marca($('#mensagem'), $('#mensagem').value.trim().length >= 5);
   if (areaAtual === 'Suporte técnico') {
+    const temC = !!form.querySelector('input[name=contrato]:checked');
+    $('#grupo-contrato').classList.toggle('invalido', !temC);
+    $('#erro-contrato').style.display = temC ? 'none' : 'block';
+    if (!temC) ok = false;
     const tem = !!form.querySelector('input[name=parado]:checked');
     $('#grupo-parado').classList.toggle('invalido', !tem);
     $('#erro-parado').style.display = tem ? 'none' : 'block';
@@ -515,17 +547,33 @@ function validar() {
 form.addEventListener('input', e => e.target.classList.remove('invalido'));
 form.addEventListener('change', e => {
   e.target.classList.remove('invalido');
-  if (e.target.name === 'parado') {
-    $('#grupo-parado').classList.remove('invalido'); $('#erro-parado').style.display = 'none';
-    const parado = e.target.value === 'Sim, parado';
-    const dica = $('#dica-prazo');
-    dica.hidden = false;
-    dica.classList.toggle('urgente', parado);
+  if (e.target.name === 'parado') { $('#grupo-parado').classList.remove('invalido'); $('#erro-parado').style.display = 'none'; }
+  if (e.target.name === 'contrato') {
+    $('#grupo-contrato').classList.remove('invalido'); $('#erro-contrato').style.display = 'none';
+    $('#oferta-contrato').hidden = e.target.value === 'Sim';
+    if (e.target.value === 'Sim') $('#interesse').checked = false;
+  }
+  if (e.target.name === 'parado' || e.target.name === 'contrato') atualizarDicaPrazo();
+});
+
+function atualizarDicaPrazo() {
+  const contrato = (form.querySelector('input[name=contrato]:checked') || {}).value;
+  const paradoEl = form.querySelector('input[name=parado]:checked');
+  const dica = $('#dica-prazo');
+  dica.classList.remove('urgente', 'contrato');
+  if (contrato === 'Sim') {
+    dica.hidden = false; dica.classList.add('contrato');
+    dica.textContent = `Contrato de manutenção: atendimento prioritário, com resolução em até ${CONFIG.PRAZO_CONTRATO_HORAS}h após o pedido. Vamos confirmar o contrato pelo nome da instituição.`;
+  } else if (paradoEl) {
+    const parado = paradoEl.value === 'Sim, parado';
+    dica.hidden = false; dica.classList.toggle('urgente', parado);
     dica.textContent = parado
       ? 'Prioridade: um técnico retorna até ' + textoPrazo(prazoUtil(CONFIG.PRAZO_PARADO_DIAS_UTEIS)) + '.'
       : 'Um técnico retorna até ' + textoPrazo(prazoUtil(CONFIG.PRAZO_DEMAIS_DIAS_UTEIS)) + '.';
+  } else {
+    dica.hidden = true;
   }
-});
+}
 
 // Prazos em dias úteis (horário de São Paulo)
 function partesSP(dt) {
@@ -635,6 +683,8 @@ form.addEventListener('submit', async e => {
     produto: area === 'Comercial' ? v('produto') : (['Suporte técnico', 'Aplicação clínica'].includes(area) ? v('equipamento') : ''),
     serie: area === 'Suporte técnico' ? v('serie') : '',
     parado: area === 'Suporte técnico' ? v('parado') : '',
+    contrato: area === 'Suporte técnico' ? v('contrato') : '',
+    interesseContrato: area === 'Suporte técnico' && v('contrato') !== 'Sim' && v('interesse') === 'Sim',
     cnpj: area === 'Financeiro' ? v('cnpj') : '',
     assunto: area === 'Financeiro' ? v('assunto') : '',
     nf: area === 'Financeiro' ? v('nf') : ''
@@ -659,8 +709,9 @@ form.addEventListener('submit', async e => {
 
   btn.disabled = false; btn.innerHTML = rotuloBotao();
   if (area === 'Suporte técnico') {
-    const prazo = (resultado && resultado.prazo) ||
-      textoPrazo(prazoUtil(dados.parado === 'Sim, parado' ? CONFIG.PRAZO_PARADO_DIAS_UTEIS : CONFIG.PRAZO_DEMAIS_DIAS_UTEIS));
+    const prazo = dados.contrato === 'Sim' ? `Resolução em até ${CONFIG.PRAZO_CONTRATO_HORAS}h após o pedido` :
+      ((resultado && resultado.prazo) ||
+       textoPrazo(prazoUtil(dados.parado === 'Sim, parado' ? CONFIG.PRAZO_PARADO_DIAS_UTEIS : CONFIG.PRAZO_DEMAIS_DIAS_UTEIS)));
     mostrarChamado(dados, resp, protocolo, prazo);
   } else {
     mostrarConfirmacao(dados, resp, protocolo);
@@ -708,15 +759,16 @@ function mostrarChamado(d, resp, protocolo, prazo) {
   $('#ok-titulo').textContent = primeiroNome ? `Chamado aberto, ${primeiroNome}!` : 'Chamado aberto!';
   $('#ok-protocolo').textContent = 'Protocolo ' + protocolo;
   $('#ok-fora-horario').hidden = true;
-  $('#ok-texto').innerHTML = 'Seu chamado foi enviado para <strong></strong>, com todas as informações que você passou.';
-  $('#ok-texto strong').textContent = resp && resp.nome ? `${resp.nome}, da nossa assistência técnica` : 'a nossa assistência técnica';
+  $('#ok-texto').innerHTML = 'Seu chamado foi enviado para a <strong>nossa assistência técnica</strong>, com todas as informações que você passou.';
   $('#ok-prazo').hidden = false;
+  $('#ok-prazo').firstChild.textContent = d.contrato === 'Sim' ? 'Atendimento prioritário (contrato de manutenção)' : 'Retorno do técnico até';
   $('#ok-prazo b').textContent = prazo;
   $('#ok-botao').hidden = true;
   const passos = [
-    'O técnico já recebeu o seu chamado.',
-    `Ele entra em contato pelo número que você informou: ${d.whatsapp}.`,
+    'Nossa assistência técnica já recebeu o seu chamado.',
+    `Um técnico entra em contato pelo número que você informou: ${d.whatsapp}.`,
     'Se precisar falar sobre este chamado, informe o protocolo.'];
+  if (d.interesseContrato) passos.push('Você também vai receber uma proposta de contrato de manutenção.');
   $('#ok-proximos').innerHTML = listaPassos(passos);
   $('#ok-proximos').hidden = false;
   mostrar('passo-ok');
