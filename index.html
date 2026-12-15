@@ -589,8 +589,8 @@ function emFerias(iso) { const f = CONFIG.FERIAS; return f && iso >= f.inicio &&
   if (hoje > f.fim) return;
   const ini = dataBR(f.inicio).slice(0, 5), fim = dataBR(f.fim).slice(0, 5), ret = dataBR(f.retorno);
   $('#aviso-ferias-texto').innerHTML = emFerias(hoje)
-    ? `Estamos em recesso até <b>${fim}</b>. Você pode deixar sua solicitação normalmente: respondemos a partir de <b>${ret}</b>.`
-    : `A OCULUS estará em recesso de <b>${ini}</b> a <b>${fim}</b>, com retorno em <b>${ret}</b>. Pedidos feitos nesse período serão respondidos a partir do retorno.`;
+    ? `Estamos em recesso até <b>${fim}</b>. Você pode deixar sua solicitação normalmente: respondemos a partir de <b>${ret}</b>. Clientes com contrato de manutenção contam com técnico de plantão.`
+    : `A OCULUS estará em recesso de <b>${ini}</b> a <b>${fim}</b>, com retorno em <b>${ret}</b>. Pedidos feitos nesse período serão respondidos a partir do retorno. Clientes com contrato de manutenção contam com técnico de plantão.`;
   $('#aviso-ferias').hidden = false;
 })();
 function prazoUtil(n) {
