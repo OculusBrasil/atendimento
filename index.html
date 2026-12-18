@@ -477,6 +477,17 @@ $('#btn-enviar').innerHTML = rotuloBotao();
 
 // Navegação
 document.querySelectorAll('.area').forEach(b => b.addEventListener('click', () => abrirForm(b.dataset.area, b)));
+
+// Link direto para uma área: ?area=suporte | comercial | clinica | financeiro | outros
+(function abrirPorLink() {
+  const mapa = { suporte: 'Suporte técnico', comercial: 'Comercial', clinica: 'Aplicação clínica',
+                 financeiro: 'Financeiro', outros: 'Outros' };
+  const chave = (new URLSearchParams(location.search).get('area') || '').toLowerCase();
+  const area = mapa[chave];
+  if (!area) return;
+  const botao = document.querySelector(`.area[data-area="${area}"]`);
+  if (botao) abrirForm(area, botao);
+})();
 $('#btn-voltar').addEventListener('click', () => mostrar('passo-area'));
 
 function mostrar(id) {
